@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { glowOf } from '../lib/color';
 import { useWall } from '../lib/store';
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -20,7 +21,9 @@ async function shrink(file: File) {
   c.width = 480; c.height = 720;
   const k = Math.max(480 / i.width, 720 / i.height);
   c.getContext('2d')!.drawImage(i, (480 - i.width * k) / 2, (720 - i.height * k) / 2, i.width * k, i.height * k);
-  return c.toDataURL('image/jpeg', 0.82);
+  const t = document.createElement('canvas'); t.width = 40; t.height = 60;
+  const g = t.getContext('2d')!; g.drawImage(c, 0, 0, 40, 60);
+  return { img: c.toDataURL('image/jpeg', 0.82), color: glowOf(g.getImageData(0, 0, 40, 60).data, 4) };
 }
 export function AddMovie({ name, onClose }: { name: string; onClose: () => void }) {
   const add = useWall((s) => s.add), [error, setError] = useState('');
@@ -29,8 +32,8 @@ export function AddMovie({ name, onClose }: { name: string; onClose: () => void 
     const d = new FormData(e.currentTarget), date = String(d.get('date')), file = d.get('poster') as File, title = String(d.get('name')).trim();
     if (!title) return setError('Type the movie’s name.');
     try {
-      const img = file?.size ? await shrink(file) : undefined;
-      add({ id: 'c-' + Date.now().toString(36), name: title, month: Number(date.slice(5, 7)) - 1, day: Number(date.slice(8)), poster: false, img });
+      const art = file?.size ? await shrink(file) : {};
+      add({ id: 'c-' + Date.now().toString(36), name: title, month: Number(date.slice(5, 7)) - 1, day: Number(date.slice(8)), poster: false, ...art });
       onClose();
     } catch { setError('That picture couldn’t be saved. Try a smaller JPG or PNG, or leave it out.'); }
   };

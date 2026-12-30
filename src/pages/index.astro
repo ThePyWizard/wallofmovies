@@ -1,10 +1,9 @@
 ---
-import '@fontsource-variable/anybody/standard.css';
-import '@fontsource-variable/instrument-sans/index.css';
-import displayFont from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+import '@fontsource-variable/albert-sans/index.css';
+import font from '@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url';
 import '../app/style.css';
 import App from '../app/App';
-const about = 'Tap every movie you watched in 2026, then turn them into a wall for your Story, Reel or feed.';
+const about = 'Light up every movie you watched in 2026, then share the wall in your Story, Reel or feed.';
 ---
 <!doctype html>
 <html lang="en">
@@ -15,9 +14,9 @@ const about = 'Tap every movie you watched in 2026, then turn them into a wall f
     <meta name="description" content={about} />
     <meta property="og:title" content="wallofmovies" />
     <meta property="og:description" content={about} />
-    <meta name="theme-color" content="#ffd21f" />
+    <meta name="theme-color" content="#10131a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <App client:load />

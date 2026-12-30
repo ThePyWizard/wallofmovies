@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
+import { glowOf } from '../src/lib/color.ts';
 
 const from = path.resolve(process.argv[2] ?? '../movies-2026');
 const out = path.resolve('public/p');
@@ -35,11 +36,13 @@ await Promise.all(Array.from({ length: os.availableParallelism() }, async () => 
         const to = path.join(out, dir, m.id + '.webp');
         if (!existsSync(to)) await sharp(path.join(from, m.file)).resize({ width, height: width * 1.5, fit: 'cover', withoutEnlargement: false }).webp({ quality, effort: 4 }).toFile(to);
       }
+      const { data, info } = await sharp(path.join(out, 's', m.id + '.webp')).removeAlpha().toColourspace('srgb').resize(40, 60, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+      m.color = glowOf(data, info.channels);
       m.poster = 1;
     } catch (e) { failed.push(`${m.name}: ${e.message}`); }
   }
 }));
 
-// Most popular first. Each row is [id, name, MMDD, has a poster].
-await writeFile('src/lib/movies.json', JSON.stringify(movies.map((m) => [m.id, m.name, m.date.slice(5).replace('-', ''), m.poster])));
+// Most popular first. Each row is [id, name, MMDD, has a poster, glow colour].
+await writeFile('src/lib/movies.json', JSON.stringify(movies.map((m) => [m.id, m.name, m.date.slice(5).replace('-', ''), m.poster, ...(m.color ? [m.color] : [])])));
 console.log(`${movies.length} movies, ${movies.filter((m) => m.poster).length} posters`, failed);

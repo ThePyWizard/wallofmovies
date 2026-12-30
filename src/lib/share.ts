@@ -1,29 +1,18 @@
-import type { Format, Style } from './layout';
-import { PAINTS, type PaintName } from './paints';
+import type { Format } from './layout';
 
-export type Look = { style: Style; format: Format; paint: PaintName; text: string; name: string };
-export type Wall = Look & { picks: string[]; big: Record<string, number> };
-export const DEFAULT: Look = { style: 'mural', format: 'story', paint: 'yellow', text: 'movies I watched in 2026', name: '' };
+export type Look = { format: Format; text: string; name: string };
+export type Wall = Look & { picks: string[] };
+export const DEFAULT: Look = { format: 'story', text: 'movies I watched in 2026', name: '' };
 
 // The whole wall lives in the link, after the #. Nothing is stored on a server, and the CDN never sees it.
 export function encode(w: Wall) {
-  const ids = w.picks.filter((id) => !id.startsWith('c-')).map((id) => id + (w.big[id] > 1 ? '~' + w.big[id] : '')).join('.');
-  return '#' + new URLSearchParams({ w: ids, s: w.style, f: w.format, p: w.paint, t: w.text, n: w.name });
+  return '#' + new URLSearchParams({ w: w.picks.filter((id) => !id.startsWith('c-')).join('.'), f: w.format, t: w.text, n: w.name });
 }
 export function decode(hash: string, known: (id: string) => boolean): Wall | null {
   const q = new URLSearchParams(hash.replace(/^#/, '')), raw = q.get('w');
   if (!raw) return null;
-  const picks: string[] = [], big: Record<string, number> = {};
-  for (const part of raw.split('.').slice(0, 3000)) {
-    const [id, size] = part.split('~');
-    if (!known(id) || picks.includes(id)) continue;
-    picks.push(id);
-    if (size === '2' || size === '3') big[id] = Number(size);
-  }
+  // links from the first version can carry "~2" sizes after an id
+  const picks = [...new Set(raw.split('.').slice(0, 3000).map((p) => p.split('~')[0]))].filter(known);
   if (!picks.length) return null;
-  const s = q.get('s'), p = q.get('p') ?? '';
-  return {
-    picks, big, style: s === 'wallpaper' || s === 'skyline' ? s : 'mural', format: q.get('f') === 'post' ? 'post' : 'story',
-    paint: Object.hasOwn(PAINTS, p) ? (p as PaintName) : DEFAULT.paint, text: (q.get('t') ?? DEFAULT.text).slice(0, 60), name: (q.get('n') ?? '').slice(0, 31),
-  };
+  return { picks, format: q.get('f') === 'post' ? 'post' : 'story', text: (q.get('t') ?? DEFAULT.text).slice(0, 60), name: (q.get('n') ?? '').slice(0, 31) };
 }

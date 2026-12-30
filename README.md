@@ -1,6 +1,6 @@
 # wallofmovies
 
-Tap every movie you watched in 2026, then turn them into a wall for Instagram.
+The house lights are down. Tap every movie you watched in 2026 and it lights up, then share the glowing wall on Instagram.
 
 | Part | Choice | Why |
 |---|---|---|
