@@ -1,0 +1,35 @@
+{
+  "name": "wallofmovies",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "posters": "node scripts/get-posters.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview:local": "wrangler dev --port 4331 --ip 127.0.0.1",
+    "test": "vitest run",
+    "types": "tsc --noEmit",
+    "deploy": "npm run posters && npm run types && npm test && npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "astro": "^7.5.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

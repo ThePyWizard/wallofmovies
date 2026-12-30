@@ -1,0 +1,6 @@
+{
+  // Static assets only. No Worker script runs, so requests never hit a compute limit.
+  "name": "wallofmovies",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

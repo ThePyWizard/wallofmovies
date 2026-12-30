@@ -1,0 +1,26 @@
+---
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/instrument-sans/index.css';
+import displayFont from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+import '../app/style.css';
+import App from '../app/App';
+const about = 'Tap every movie you watched in 2026, then turn them into a wall for your Story, Reel or feed.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>wallofmovies: every movie you watched in 2026, on one wall</title>
+    <meta name="description" content={about} />
+    <meta property="og:title" content="wallofmovies" />
+    <meta property="og:description" content={about} />
+    <meta name="theme-color" content="#ffd21f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <App client:load />
+    <noscript><p style="padding:24px">wallofmovies needs JavaScript to build your wall.</p></noscript>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+node_modules/
+
+# Posters belong to their studios: run `npm run posters` to download them
+public/p/
+
+dist/
+.astro/
+.wrangler/
+.DS_Store
