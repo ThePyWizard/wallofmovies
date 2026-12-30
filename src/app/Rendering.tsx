@@ -48,7 +48,7 @@ export default function Rendering({ source, tick, seconds, format, movies, ready
         </div>
         <div className="status">
           <h2 role="status">{ready ? (saved ? 'Your video is saved' : 'Your video is ready') : 'Making your video'}{!ready && <span className="count" ref={count} aria-hidden="true">0%</span>}</h2>
-          <p role={ready ? 'status' : undefined}>{ready ? note : `About ${Math.round(seconds)} seconds. Keep this tab open.`}</p>
+          <p role={ready ? 'status' : undefined}>{ready ? note : 'Drawing it frame by frame. Keep this tab open.'}</p>
         </div>
         {ready ? (
           <div className="choices">

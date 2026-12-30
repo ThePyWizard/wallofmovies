@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { glowOf } from '../src/lib/color';
 import type { Ctx } from '../src/lib/draw';
 import { hang, pile, room, shelf, SIZES, strips, year, type Format, type Rect } from '../src/lib/layout';
-import { TEMPLATES, type TemplateName } from '../src/lib/templates';
+import { show, TEMPLATES, type TemplateName } from '../src/lib/templates';
 import { decode, DEFAULT, encode } from '../src/lib/share';
 import { MOVIES, search } from '../src/lib/movies';
 
@@ -48,7 +48,7 @@ describe.each(Object.keys(TEMPLATES) as TemplateName[])('%s template', (t) => {
     for (const format of formats) {
       const movies = MOVIES.slice(0, n), images = movies.map((_, i) => (i % 9 === 8 ? null : ({ naturalWidth: 640, naturalHeight: 960, i }) as unknown as HTMLImageElement));
       const paint = TEMPLATES[t].make({ movies, images, format, words: { count: n, text: 'movies I watched in 2026', name: 'maya' } }), s = TEMPLATES[t].seconds(n);
-      expect(s).toBeGreaterThan(3); expect(s).toBeLessThan(20);
+      expect(s).toBeGreaterThan(3); expect(s).toBeLessThan(['spotlight', 'cinema'].includes(t) ? Math.max(20, n * 0.5 + 4) : 20); // those two show every movie on its own
       for (const time of [-0.01, 0, 0.1, s * 0.25, s * 0.5, s * 0.75, s - 0.01, s, Infinity]) { const f = fake(); paint(f.c, time); expect(f.depth()).toBe(0); }
       const still = fake(); paint(still.c, Infinity);
       if (['lights', 'cinema', 'year', 'pile'].includes(t)) expect(images.filter((i) => i && !still.seen.has(i))).toEqual([]);
@@ -56,6 +56,20 @@ describe.each(Object.keys(TEMPLATES) as TemplateName[])('%s template', (t) => {
       expect(still.texts.join(' ')).toContain('Posters: TMDB, Wikipedia');
       const end = fake(); paint(end.c, s - 0.01); expect(end.texts.some((x) => x.startsWith(String(n)))).toBe(true);
     }
+  });
+});
+describe('one movie after another', () => {
+  it.each([1, 2, 24, 25, 54, 108, 109, 365])('shows every one of %i movies, in order, at 30 frames a second', (n) => {
+    const s = show(n), seen: number[] = [];
+    for (let f = 0; f / 30 < s.end; f++) { const { now } = s.at(f / 30); if (seen.at(-1) !== now) seen.push(now); }
+    expect(seen).toEqual([...Array(n).keys()]);
+    expect(s.end / n).toBeGreaterThan(1 / 3); // never more than three changes a second
+  });
+  it.each(['spotlight', 'cinema'] as const)('%s counts 1, 2, 3 up to 54', (t) => {
+    const movies = MOVIES.slice(0, 54).map((m, i) => ({ ...m, name: `Movie ${String.fromCharCode(65 + (i % 26))}` })), counts: number[] = [];
+    const paint = TEMPLATES[t].make({ movies, images: movies.map(() => null), format: 'story', words: { count: 54, text: 'movies', name: '' } });
+    for (let f = 0; f / 30 < show(54).end; f++) { const g = fake(); paint(g.c, f / 30); const c = Number(g.texts.map((x) => /^(\d+)( of 54| movies)$/.exec(x)?.[1]).find(Boolean)); if (counts.at(-1) !== c) counts.push(c); }
+    expect(counts).toEqual(Array.from({ length: 54 }, (_, i) => i + 1));
   });
 });
 describe('glow colour', () => {

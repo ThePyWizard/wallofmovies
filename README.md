@@ -6,7 +6,7 @@ The house lights are down. Tap every movie you watched in 2026 and it lights up,
 |---|---|---|
 | Pages | Astro 7, static output | Every visitor gets the same ready-made files. There is no server or database to overload. |
 | Interface | React 19, TypeScript, Zustand | Only the posters on screen are in the page, so 2,866 movies scroll smoothly. |
-| Images and video | Canvas and MediaRecorder | Made on the visitor's own device, so exports cost the site nothing. |
+| Images and video | Canvas, WebCodecs and Mediabunny (MediaRecorder in older browsers) | Made on the visitor's own device, so exports cost the site nothing. |
 | Saved picks | The visitor's browser, and the link itself | No accounts and nothing to store. |
 | Hosting | Cloudflare static assets | Files are served from Cloudflare's network, not from one machine. |
 

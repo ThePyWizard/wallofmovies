@@ -14,10 +14,13 @@ const entrance = (time: number, i: number, n: number, span: number, takes: numbe
 const dark = (c: Ctx, W: number, H: number) => { c.globalAlpha = 1; c.fillStyle = ROOM; c.fillRect(0, 0, W, H); };
 const when = (m: Movie) => `${m.day} ${MONTHS[m.month]}`;
 
-/** One movie after another: `now` is on screen, `mix` is how far it has faded in over the one before. */
-function show(n: number) {
-  const list = some(n, 24), d = Math.max(0.5, Math.min(1.4, 12 / list.length)), end = list.length * d;
-  return { list, end, at: (t: number) => { const k = Math.max(0, Math.min(list.length - 1, Math.floor(t / d))); return { k, now: list[k], before: k ? list[k - 1] : -1, mix: smooth((t - k * d) / Math.min(0.4, d * 0.6)), part: clamp((t - k * d) / d) }; } };
+/**
+ * One movie after another, never leaving any out: `now` is on screen, `mix` is how far it has faded in over the one before.
+ * Up to 108 movies fit in a minute with half a second each. Longer lists speed up a little, but stay under three changes a second so the video never strobes.
+ */
+export function show(n: number) {
+  const d = n > 108 ? Math.max(0.36, 54 / n) : Math.max(0.5, Math.min(1.4, 12 / n));
+  return { end: n * d, at: (t: number) => { const now = Math.max(0, Math.min(n - 1, Math.floor(t / d + 1e-9))); return { now, before: now - 1, mix: smooth((t - now * d) / Math.min(0.4, d * 0.6)), part: clamp((t - now * d) / d) }; } };
 }
 
 const lights: Template = {
@@ -85,7 +88,7 @@ const spotlight: Template = {
       dark(c, W, H);
       const out = time === Infinity ? 1 : smooth((time - s.end) / 0.7);
       if (out < 1) {
-        const { k, now, before, mix, part } = s.at(time), m = movies[now];
+        const { now, before, mix, part } = s.at(time), m = movies[now];
         c.save(); c.globalAlpha = 1 - out;
         if (before >= 0) pool(c, glow(movies[before]), W / 2, H * 0.48, W * 0.95, 0.6 * (1 - mix) * (1 - out));
         pool(c, glow(m), W / 2, H * 0.48, W * 0.95, 0.6 * mix * (1 - out));
@@ -94,7 +97,7 @@ const spotlight: Template = {
         place(c, m, images[now], at(0.98 + part * 0.05, (1 - ease(mix)) * 60), mix);
         c.globalAlpha = (1 - out) * mix; c.textAlign = 'center'; c.fillStyle = LIGHT; c.font = face(46); c.fillText(trim(c, m.name, foot.w), W / 2, hero.y + hero.h + 74);
         c.fillStyle = SOFT; c.font = face(28, 400); c.fillText(when(m), W / 2, hero.y + hero.h + 116);
-        c.globalAlpha = 1 - out; c.fillStyle = LIGHT; c.font = face(38); c.fillText(`${k === s.list.length - 1 ? words.count : now + 1} of ${words.count}`, W / 2, title.y + 34);
+        c.globalAlpha = 1 - out; c.fillStyle = LIGHT; c.font = face(38); c.fillText(`${now + 1} of ${words.count}`, W / 2, title.y + 34);
         c.restore();
       }
       if (out > 0) finale(c, out);
@@ -119,7 +122,7 @@ const cinema: Template = {
     };
     return (c, time) => {
       dark(c, W, H);
-      const out = time === Infinity ? 1 : smooth((time - s.end) / 0.6), { now, before, mix, k } = s.at(time === Infinity ? 0 : time), m = movies[time === Infinity ? Math.floor(n / 2) : now];
+      const out = time === Infinity ? 1 : smooth((time - s.end) / 0.6), { now, before, mix } = s.at(time === Infinity ? 0 : time), m = movies[time === Infinity ? Math.floor(n / 2) : now];
       pool(c, glow(m), W / 2, mid, W * 1.05, 0.5); seats(c, glow(m));
       c.fillStyle = '#05060a'; c.fillRect(screen.x, screen.y, sw, sh);
       const slide = (i: number, a: number) => {
@@ -136,7 +139,7 @@ const cinema: Template = {
       };
       if (out < 1) { if (before >= 0) slide(before, 1 - mix * 2); slide(now, before < 0 ? mix : mix * 2 - 1); } // the screen goes dark between movies, so titles never overlap
       if (out > 0) { c.save(); c.globalAlpha = out; c.fillStyle = '#05060a'; c.fillRect(screen.x, screen.y, sw, sh); all.forEach((r, i) => place(c, movies[i], images[i], r)); c.restore(); }
-      headline(c, words, out > 0 || k === s.list.length - 1 ? words.count : now + 1, title); footer(c, words, line);
+      headline(c, words, out > 0 ? words.count : now + 1, title); footer(c, words, line);
     };
   },
 };

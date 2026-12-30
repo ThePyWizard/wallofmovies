@@ -12,7 +12,7 @@ type Mode = 'image' | 'video';
 const FORMATS: Record<Format, string> = { story: 'Stories and Reels', post: 'the feed' };
 const NAMES = Object.keys(TEMPLATES) as TemplateName[];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clock = (s: number) => `0:${String(Math.floor(s)).padStart(2, '0')}`;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Record<T, string>; onChange: (v: T) => void }) {
   return (
