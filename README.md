@@ -10,6 +10,14 @@ The house lights are down. Tap every movie you watched in 2026 and it lights up,
 | Saved picks | The visitor's browser, and the link itself | No accounts and nothing to store. |
 | Hosting | Cloudflare static assets | Files are served from Cloudflare's network, not from one machine. |
 
+## Templates
+
+Eight designs, each an image and a video, in Story and feed sizes: Lights, Spotlight, Cinema, Filmstrip, Year, Shelf, Pile and Credits. They live in `src/lib/templates.ts`. A template is one function that draws the wall at a moment in time, so the preview, the image and the video always match. Add one to `TEMPLATES` and it appears in the site and is covered by the tests.
+
+## Sharing to Instagram
+
+Instagram doesn't let websites post to it directly. On phones the button opens the share menu with the file attached, where the visitor picks Instagram. On computers it saves the file and opens Instagram. The phone share menu only works over HTTPS.
+
 ## Start
 
 ```bash

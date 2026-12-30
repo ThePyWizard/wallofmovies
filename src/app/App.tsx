@@ -23,7 +23,6 @@ function read(): View {
 export default function App() {
   const [view, setView] = useState<View>({ at: 'pick' });
   const empty = useWall((s) => s.picks.length === 0);
-  const [from, setFrom] = useState<Map<string, DOMRect>>(new Map());
   useEffect(() => {
     void useWall.persist.rehydrate();
     const go = () => setView(read());
@@ -31,13 +30,13 @@ export default function App() {
     addEventListener('hashchange', go); addEventListener('popstate', go);
     return () => { removeEventListener('hashchange', go); removeEventListener('popstate', go); };
   }, []);
-  const open = (rects: Map<string, DOMRect>) => { setFrom(rects); history.pushState(null, '', '#mine'); setView({ at: 'mine' }); scrollTo(0, 0); };
+  const open = () => { history.pushState(null, '', '#mine'); setView({ at: 'mine' }); scrollTo(0, 0); };
   const home = () => { history.pushState(null, '', location.pathname); setView({ at: 'pick' }); };
   return (
     <Safe>
       <div className="app">
-        {view.at === 'theirs' ? <Maker key="theirs" shared={view.wall} from={new Map()} onBack={home} />
-          : view.at === 'mine' && !empty ? <Maker key="mine" from={from} onBack={home} />
+        {view.at === 'theirs' ? <Maker key="theirs" shared={view.wall} onBack={home} />
+          : view.at === 'mine' && !empty ? <Maker key="mine" onBack={home} />
           : <Picker onBuild={open} />}
       </div>
     </Safe>

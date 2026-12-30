@@ -19,5 +19,5 @@ export const useWall = create<State>()(persist((set) => ({
 }), {
   name: 'wallofmovies', version: 2, skipHydration: true,
   // version 1 also saved paint colours, wall styles and poster sizes
-  migrate: (old) => { const { picks = [], custom = [], format = DEFAULT.format, text = DEFAULT.text, name = '' } = (old ?? {}) as Partial<State>; return { picks, custom, format, text, name } as State; },
+  migrate: (old) => { const { picks = [], custom = [], format = DEFAULT.format, text = DEFAULT.text, name = '' } = (old ?? {}) as Partial<State>; return { picks, custom, template: DEFAULT.template, format, text, name } as State; },
 }));

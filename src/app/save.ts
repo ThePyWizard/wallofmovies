@@ -14,7 +14,7 @@ export function record(canvas: HTMLCanvasElement, seconds: number, frame: (t: nu
     const stream = canvas.captureStream(30), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 });
     let t = 0, last = performance.now(), raf = 0, said = -1;
     const step = (now: number) => {
-      t += Math.min(0.1, (now - last) / 1000); last = now; frame(t);
+      t += Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; frame(t);
       if (Math.floor(t) !== said) tell((said = Math.floor(t)), seconds);
       if (t >= seconds) rec.stop(); else raf = requestAnimationFrame(step);
     };
@@ -28,4 +28,19 @@ export function record(canvas: HTMLCanvasElement, seconds: number, frame: (t: nu
     document.addEventListener('visibilitychange', hide); signal.addEventListener('abort', abort);
     rec.start(500); raf = requestAnimationFrame(step);
   });
+}
+
+const phone = () => matchMedia('(pointer: coarse)').matches;
+/**
+ * Hands a finished file to Instagram. Websites can't post there directly, so phones get their share menu
+ * (which lists Instagram) and computers get the download plus Instagram in a new tab.
+ */
+export async function toInstagram(file: File): Promise<'shared' | 'closed' | 'opened'> {
+  if (phone() && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return 'shared'; }
+    catch (e) { if ((e as Error).name === 'AbortError') return 'closed'; }
+  }
+  window.open('https://www.instagram.com/', '_blank', 'noopener');
+  download(file, file.name);
+  return 'opened';
 }

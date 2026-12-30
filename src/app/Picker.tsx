@@ -68,7 +68,7 @@ function Found({ movies, on, toggle }: { movies: Movie[]; on: Set<string>; toggl
   return <><div className="found">{movies.slice(0, n).map((m) => <Lamp key={m.id} m={m} on={on.has(m.id)} toggle={toggle} />)}</div>{more && <div ref={end} />}</>;
 }
 
-export default function Picker({ onBuild }: { onBuild: (from: Map<string, DOMRect>) => void }) {
+export default function Picker({ onBuild }: { onBuild: () => void }) {
   const { picks, custom, toggle, clear } = useWall();
   const [text, setText] = useState(''), q = useDeferredValue(text.trim()), [adding, setAdding] = useState(false), [credits, setCredits] = useState(false);
   const on = useMemo(() => new Set(picks), [picks]);
@@ -78,13 +78,8 @@ export default function Picker({ onBuild }: { onBuild: (from: Map<string, DOMRec
   useIso(() => { scrollTo(0, place.page); }, []);
 
   const build = () => {
-    const from = new Map<string, DOMRect>();
-    document.querySelectorAll<HTMLElement>('.lamp[aria-pressed=true]').forEach((e) => {
-      const b = e.getBoundingClientRect();
-      if (b.right > 0 && b.left < innerWidth && b.bottom > 0 && b.top < innerHeight) from.set(e.dataset.id!, b);
-    });
     place.page = q ? 0 : scrollY;
-    onBuild(from);
+    onBuild();
   };
   return (
     <>
