@@ -28,6 +28,11 @@ npm run dev
 
 `npm run posters` downloads about 2,800 posters into `public/p/`. They are not in this repository because they belong to their studios. Without them the site still works, and shows titles instead. Run it before you build or publish.
 
+## Hosting
+
+- **Vercel:** connect the repository. `vercel.json` downloads the posters during the build and sets caching and security rules. The first build takes a few minutes; later ones reuse the posters.
+- **Cloudflare:** `npm run deploy`. The same rules are in `public/_headers`, so change both files together.
+
 ## Commands
 
 - `npm run dev`: work on the site
