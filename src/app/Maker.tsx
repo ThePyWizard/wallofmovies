@@ -5,6 +5,7 @@ import { byDate, find, type Movie } from '../lib/movies';
 import { encode, type Look, type Wall } from '../lib/share';
 import { useWall } from '../lib/store';
 import { TEMPLATES, type Paint, type TemplateName } from '../lib/templates';
+import Rendering from './Rendering';
 import { canRecord, download, record, toInstagram } from './save';
 
 type Mode = 'image' | 'video';
@@ -97,6 +98,7 @@ export default function Maker({ shared, onBack }: { shared?: Wall; onBack: () =>
   const canvas = useRef<HTMLCanvasElement>(null), stop = useRef<AbortController | null>(null), made = useRef<{ key: string; file: File } | null>(null);
   const [images, setImages] = useState<Map<string, Pic>>(new Map()), [ready, setReady] = useState(false), [note, setNote] = useState(''), [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<Mode>('video'), [playing, setPlaying] = useState(() => !calm()), [done, setDone] = useState('');
+  const [scene, setScene] = useState<'' | 'making' | 'ready' | 'saved'>(''), tick = useRef<((t: number) => void) | null>(null);
 
   const movies = useMemo(() => wall.picks.map((id) => find(id, custom)).filter((m): m is Movie => !!m).sort(byDate), [wall.picks, custom]);
   const letters = text + name + movies.map((m) => m.name).join('');
@@ -129,7 +131,8 @@ export default function Maker({ shared, onBack }: { shared?: Wall; onBack: () =>
         f = new File([b], title + '.png', { type: 'image/png' });
       } else {
         const ac = (stop.current = new AbortController()), g = c.getContext('2d')!;
-        const v = await record(c, seconds, (t) => paint!(g, t), (t, all) => setNote(`Making your video, ${Math.floor(t)} of ${Math.round(all)} seconds. Keep this tab open.`), ac.signal);
+        setNote(''); setScene('making');
+        const v = await record(c, seconds, (t) => { paint!(g, t); tick.current?.(t); }, ac.signal);
         if (v) f = new File([v.blob], `${title}.${v.ext}`, { type: v.blob.type });
       }
       if (f) { made.current = { key, file: f }; setDone(key); }
@@ -138,18 +141,20 @@ export default function Maker({ shared, onBack }: { shared?: Wall; onBack: () =>
   };
   const webm = (f: File) => (f.name.endsWith('webm') ? ' This browser only makes WebM, which Instagram may refuse. Chrome or Safari can make an MP4.' : '');
   const attempt = async (work: () => Promise<void>) => {
-    try { await work(); } catch { setNote(mode === 'image' ? 'The image couldn’t be made. Try again.' : 'The video couldn’t be made in this browser. You can still use the image.'); }
+    try { await work(); } catch { setScene(''); setNote(mode === 'image' ? 'The image couldn’t be made. Try again.' : 'The video couldn’t be made in this browser. You can still use the image.'); }
   };
+  const cancelled = () => { setScene(''); setNote('Video cancelled.'); };
   const save = () => attempt(async () => {
     const f = await file();
-    if (!f) return setNote('Video cancelled.');
-    download(f, f.name); setNote(`${mode === 'image' ? 'Image' : 'Video'} saved to your downloads.` + webm(f) + caveat);
+    if (!f) return cancelled();
+    download(f, f.name); if (mode === 'video') setScene('saved');
+    setNote(`${mode === 'image' ? 'Image' : 'Video'} saved to your downloads.` + webm(f) + caveat);
   });
   const share = () => attempt(async () => {
     const fresh = made.current?.key !== key, f = await file();
-    if (!f) return setNote('Video cancelled.');
+    if (!f) return cancelled();
     // browsers only open the share menu straight after a tap, and making a video takes longer than that
-    if (fresh && mode === 'video') return setNote('Your video is ready. Tap Send to Instagram.' + webm(f) + caveat);
+    if (fresh && mode === 'video') { setScene('ready'); return setNote(('One more tap to post it.' + webm(f) + caveat).trim()); }
     const how = await toInstagram(f);
     setNote(how === 'opened' ? 'Saved to your downloads, and Instagram is open in a new tab. Choose Create there and pick the file.' : how === 'shared' ? 'Sent.' : 'Not sent. Tap again when you’re ready, then pick Instagram from the menu.');
   });
@@ -180,14 +185,15 @@ export default function Maker({ shared, onBack }: { shared?: Wall; onBack: () =>
           <div className="dock">
             <p className="note" role="status">{cannot ? 'This browser can’t make videos. Switch to Image, or open the site in Chrome or Safari.' : note}</p>
             <div className="acts">
-              {busy && mode === 'video' ? <button className="go" onClick={() => stop.current?.abort()}>Cancel</button> : <>
-                <button className="go" disabled={off} onClick={share}>{mode === 'video' && done === key ? 'Send to Instagram' : 'Share to Instagram'}</button>
-                <button className="go line2" disabled={off} onClick={save}>Save {mode}</button>
-                <button className="go line2" disabled={busy} onClick={link}>Copy link</button></>}
+              <button className="go" disabled={off} onClick={share}>{mode === 'video' && done === key ? 'Send to Instagram' : 'Share to Instagram'}</button>
+              <button className="go line2" disabled={off} onClick={save}>Save {mode}</button>
+              <button className="go line2" disabled={busy} onClick={link}>Copy link</button>
             </div>
           </div>
         </div>
       </>}
+      {scene && <Rendering source={canvas} tick={tick} seconds={seconds} format={format} movies={movies} ready={scene !== 'making'} saved={scene === 'saved'} note={note}
+        onCancel={() => stop.current?.abort()} onClose={() => setScene('')} onShare={share} onSave={save} />}
     </main>
   );
 }

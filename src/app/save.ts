@@ -7,15 +7,14 @@ const type = () => typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.pr
 export const canRecord = () => !!type();
 
 /** Records on the visitor's own device, so videos cost the site nothing. Resolves to null when cancelled. */
-export function record(canvas: HTMLCanvasElement, seconds: number, frame: (t: number) => void, tell: (t: number, all: number) => void, signal: AbortSignal) {
+export function record(canvas: HTMLCanvasElement, seconds: number, frame: (t: number) => void, signal: AbortSignal) {
   return new Promise<{ blob: Blob; ext: string } | null>((ok, no) => {
     const mime = type()!, bits: Blob[] = [];
     frame(0);
     const stream = canvas.captureStream(30), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 });
-    let t = 0, last = performance.now(), raf = 0, said = -1;
+    let t = 0, last = performance.now(), raf = 0;
     const step = (now: number) => {
       t += Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; frame(t);
-      if (Math.floor(t) !== said) tell((said = Math.floor(t)), seconds);
       if (t >= seconds) rec.stop(); else raf = requestAnimationFrame(step);
     };
     // a hidden tab stops drawing, so pause instead of recording a frozen picture
