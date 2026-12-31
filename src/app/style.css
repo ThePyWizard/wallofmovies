@@ -28,6 +28,9 @@ h1,h2,p{margin:0;font-weight:inherit}
 .bar input::-webkit-search-cancel-button{appearance:none;width:13px;height:13px;margin:0 2px 0 10px;cursor:pointer;background:var(--light);clip-path:polygon(7% 0,50% 43%,93% 0,100% 7%,57% 50%,100% 93%,93% 100%,50% 57%,7% 100%,0 93%,43% 50%,0 7%)}
 .hint{padding:14px var(--pad) 10px;color:var(--soft)}
 .hint .link{margin-left:8px;color:var(--light)}
+.finder{padding:4px var(--pad) 8px;font-size:clamp(21px,1.7vw,28px);line-height:1.5;letter-spacing:-.015em;position:relative;z-index:2}
+.finder .tied{margin-right:14px}
+.finder .link{padding:0;line-height:1.3;font-size:16px;letter-spacing:0;color:var(--soft)}
 .month{padding-top:26px}
 .head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:0 var(--pad);pointer-events:none}
 .head h2{font-size:26px;line-height:36px;letter-spacing:-.02em}
@@ -49,7 +52,12 @@ h1,h2,p{margin:0;font-weight:inherit}
 @media(hover:hover){.lamp:hover img,.lamp:hover .typed{filter:brightness(.78) saturate(.8);transition-duration:.25s}}
 .lamp[aria-pressed=true]::before{opacity:.85}
 .lamp[aria-pressed=true] img,.lamp[aria-pressed=true] .typed{filter:none}
-.found{display:grid;grid-template-columns:repeat(auto-fill,var(--w));gap:26px;padding:24px var(--pad) 90px;min-height:70dvh;align-content:start}
+.found{display:grid;grid-template-columns:repeat(auto-fill,var(--w));gap:28px 26px;padding:24px var(--pad) 60px;align-content:start}
+.card{min-width:0}
+.card p{margin-top:10px;font-size:14px;line-height:1.3;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card .lamp[aria-pressed=true]~p{color:var(--light)}
+.card .gross{margin-top:2px;color:var(--light)}
+.rest{padding:20px var(--pad) 0;font-size:26px;line-height:36px;letter-spacing:-.02em}
 footer{display:flex;flex-wrap:wrap;gap:12px 28px;padding:44px var(--pad) 48px;position:relative}
 
 /* ---- your wall ---- */
@@ -92,7 +100,7 @@ footer{display:flex;flex-wrap:wrap;gap:12px 28px;padding:44px var(--pad) 48px;po
 .choice:hover,.blank:hover,.blank:focus-within{border-color:var(--light)}
 .choice select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
 .choice:focus-within{outline:2px solid var(--light);outline-offset:4px}
-.choice>span::after{content:"";display:inline-block;width:.3em;height:.3em;margin-left:.35em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-.22em) rotate(45deg)}
+.choice>span::after{content:"";display:inline-block;width:.3em;height:.3em;margin:0 .16em 0 .35em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-.22em) rotate(45deg)}
 /* the box grows with what you type */
 .blank{display:inline-grid;vertical-align:baseline}
 .blank::after{content:attr(data-value);visibility:hidden;white-space:pre;grid-area:1/1;overflow:hidden}
@@ -141,8 +149,8 @@ dialog input{background:none;border:1px solid var(--line);border-radius:3px;padd
 @media(max-width:820px){
   :root{--pad:20px;--gap:14px}
   .bar{height:60px;grid-template-columns:auto minmax(0,1fr) auto;gap:16px}
-  .hint{padding-top:10px}.head h2{font-size:22px}
-  .found{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:18px}.found .lamp{width:100%}
+  .hint{padding-top:10px}.head h2,.rest{font-size:22px}
+  .found{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px;padding-top:18px}.found .lamp{width:100%}
   .maker,.maker.theirs{display:flex;flex-direction:column;padding:12px 0 0;gap:18px}
   .maker>:not(.render){margin-inline:var(--pad)}
   .back{align-self:start}

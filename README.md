@@ -41,6 +41,7 @@ npm run dev
 - `npm run deploy`: check, test, build and publish to Cloudflare (needs `npx wrangler login` first)
 - `npm run posters`: download any missing posters
 - `npm run data -- <folder>`: rebuild the movie list from a folder holding `data.js` and `posters/`
+- `npm run facts`: then add each movie's language, genres and worldwide box office from TMDB (needs `TMDB_TOKEN`)
 
 ## Before a commercial launch
 

@@ -1,5 +1,5 @@
 // Turns the 2026 movie list and full-size posters into small files a CDN can serve.
-// Usage: npm run data -- [folder with data.js and posters/]
+// Usage: npm run data -- [folder with data.js and posters/], then npm run facts to add languages, genres and box office
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -43,6 +43,6 @@ await Promise.all(Array.from({ length: os.availableParallelism() }, async () => 
   }
 }));
 
-// Most popular first. Each row is [id, name, MMDD, has a poster, glow colour].
+// Most popular first. Each row is [id, name, MMDD, has a poster, glow colour]; get-facts.mjs adds the rest.
 await writeFile('src/lib/movies.json', JSON.stringify(movies.map((m) => [m.id, m.name, m.date.slice(5).replace('-', ''), m.poster, ...(m.color ? [m.color] : [])])));
 console.log(`${movies.length} movies, ${movies.filter((m) => m.poster).length} posters`, failed);

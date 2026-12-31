@@ -5,6 +5,7 @@ import { byDate, find, type Movie } from '../lib/movies';
 import { encode, type Look, type Wall } from '../lib/share';
 import { useWall } from '../lib/store';
 import { TEMPLATES, type Paint, type TemplateName } from '../lib/templates';
+import Choice from './Choice';
 import Rendering from './Rendering';
 import { canRecord, download, record, toInstagram } from './save';
 
@@ -14,13 +15,6 @@ const NAMES = Object.keys(TEMPLATES) as TemplateName[];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Record<T, string>; onChange: (v: T) => void }) {
-  return (
-    <span className="choice"><span aria-hidden="true">{options[value]}</span>
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>{(Object.keys(options) as T[]).map((k) => <option key={k} value={k}>{options[k]}</option>)}</select>
-    </span>
-  );
-}
 function Blank({ label, value, hint, max, onChange }: { label: string; value: string; hint: string; max: number; onChange: (v: string) => void }) {
   return <span className="blank" data-value={value || hint}><input aria-label={label} value={value} placeholder={hint} maxLength={max} size={1} onChange={(e) => onChange(e.target.value)} /></span>;
 }
@@ -178,7 +172,7 @@ export default function Maker({ shared, onBack }: { shared?: Wall; onBack: () =>
         <Templates movies={movies} images={images} format={format} value={template} locked={busy || !loaded} onPick={(t) => { look({ template: t }); if (mode === 'video' && !calm()) setPlaying(true); }} />
         <div className="say">
           <p className="line">
-            For <span className="tied"><Choice label="Where it’s for" value={format} options={FORMATS} onChange={(v) => look({ format: v })} />.</span>{' '}
+            For <span className="tied"><Choice label="Where it’s for" value={format} shown={FORMATS[format]} onChange={(v) => look({ format: v as Format })}>{Object.entries(FORMATS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Choice>.</span>{' '}
             It says {movies.length} <Blank label="Words on the wall" value={text} hint="movies" max={60} onChange={(v) => look({ text: v })} /> and it’s by{' '}
             <span className="tied"><Blank label="Your handle" value={name} hint="@yourname" max={31} onChange={(v) => look({ name: v })} />.</span>
           </p>

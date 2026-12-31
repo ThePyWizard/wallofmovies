@@ -4,7 +4,7 @@ import type { Ctx } from '../src/lib/draw';
 import { hang, pile, room, shelf, SIZES, strips, year, type Format, type Rect } from '../src/lib/layout';
 import { show, TEMPLATES, type TemplateName } from '../src/lib/templates';
 import { decode, DEFAULT, encode } from '../src/lib/share';
-import { MOVIES, search } from '../src/lib/movies';
+import { arrange, LANGUAGES, matches, money, MOVIES, search, tally } from '../src/lib/movies';
 
 const formats: Format[] = ['story', 'post'];
 const counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 30, 47, 70, 105, 200, 365];
@@ -95,4 +95,18 @@ it('search ignores accents, case and punctuation', () => {
   const list = [{ id: '1', name: 'Amélie: Part-Two', month: 0, day: 1, poster: false }];
   expect(search(list, 'amelie part two')).toHaveLength(1);
   expect(search(list, 'zzz')).toHaveLength(0);
+});
+describe('finding movies', () => {
+  it('names every language in the list', () => expect([...new Set(MOVIES.map((m) => m.lang).filter((l) => l && !LANGUAGES[l]))]).toEqual([]));
+  it('knows the language of nearly every movie', () => expect(MOVIES.filter((m) => m.lang).length / MOVIES.length).toBeGreaterThan(0.95));
+  it('filters by language and genre together', () => {
+    const list = MOVIES.filter((m) => matches(m, { lang: 'ml', genre: 'Drama' }));
+    expect(list.length).toBeGreaterThan(5); expect(list.every((m) => m.lang === 'ml' && m.genres!.includes('Drama'))).toBe(true);
+    expect(tally(MOVIES.filter((m) => m.lang === 'ml'), (m) => m.genres!).get('Drama')).toBe(list.length);
+  });
+  it('sorts by box office without losing anyone', () => {
+    const list = arrange(MOVIES, 'gross'), g = list.map((m) => m.gross ?? 0);
+    expect(g).toEqual([...g].sort((a, b) => b - a)); expect(new Set(list).size).toBe(MOVIES.length); expect(g[0]).toBeGreaterThan(1e6);
+  });
+  it('writes money plainly', () => expect([2541100, 1000000, 999600, 688952, 9960, 1628, 102].map(money)).toEqual(['$2.5 billion', '$1 billion', '$1 billion', '$689 million', '$10 million', '$1.6 million', '$102,000']));
 });

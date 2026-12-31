@@ -7,6 +7,7 @@
   },
   "scripts": {
     "data": "node scripts/build-data.mjs",
+    "facts": "node scripts/get-facts.mjs",
     "posters": "node scripts/get-posters.mjs",
     "dev": "astro dev",
     "build": "astro build",
